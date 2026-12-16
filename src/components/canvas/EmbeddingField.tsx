@@ -16,6 +16,8 @@ attribute float aCluster;
 uniform float uTime;
 uniform float uAssemble;
 uniform float uScrollProgress;
+uniform float uActiveCluster;
+uniform float uClusterFocus;
 uniform vec3 uPointerWorld;
 uniform float uPixelRatio;
 uniform float uReducedMotion;
@@ -54,9 +56,9 @@ void main() {
 
   vRepulse = repulse;
 
-  // Subtle highlight shift across semantic clusters as scroll advances
-  float activeCenter = uScrollProgress * 5.0;
-  vClusterGlow = exp(-pow(aCluster - activeCenter, 2.0) * 0.65);
+  // Subtle highlight shift across semantic clusters as scroll or pinned cluster advances
+  float activeCenter = mix(uScrollProgress * 5.0, uActiveCluster, uClusterFocus);
+  vClusterGlow = exp(-pow(aCluster - activeCenter, 2.0) * 0.85);
 
   vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
   gl_Position = projectionMatrix * mvPosition;
@@ -110,31 +112,34 @@ export function EmbeddingField({ isCompact, reducedMotion }: EmbeddingFieldProps
 
   const pointCount = isCompact ? 8000 : 45000
 
+  const clusterCenters = useMemo<[number, number, number][]>(
+    () =>
+      isCompact
+        ? [
+            [0.0, 0.25, -0.4],
+            [-0.8, -0.4, -1.2],
+            [0.9, 0.3, -2.0],
+            [-0.7, 0.6, -2.8],
+            [0.8, -0.5, -3.6],
+            [0.0, 0.1, -4.4],
+          ]
+        : [
+            [1.65, 0.08, 0.0],
+            [-1.35, -0.35, -1.1],
+            [1.45, 0.45, -2.2],
+            [-1.55, 0.55, -3.3],
+            [1.25, -0.45, -4.3],
+            [0.15, 0.12, -5.2],
+          ],
+    [isCompact],
+  )
+
   const geometry = useMemo(() => {
     const rand = mulberry32(421831)
     const positions = new Float32Array(pointCount * 3)
     const noise = new Float32Array(pointCount * 3)
     const seeds = new Float32Array(pointCount)
     const clusters = new Float32Array(pointCount)
-
-    // 6 semantic cluster centers distributed along a subtle embedding path
-    const clusterCenters: [number, number, number][] = isCompact
-      ? [
-          [0.0, 0.25, -0.4],
-          [-0.8, -0.4, -1.2],
-          [0.9, 0.3, -2.0],
-          [-0.7, 0.6, -2.8],
-          [0.8, -0.5, -3.6],
-          [0.0, 0.1, -4.4],
-        ]
-      : [
-          [1.65, 0.08, 0.0],
-          [-1.35, -0.35, -1.1],
-          [1.45, 0.45, -2.2],
-          [-1.55, 0.55, -3.3],
-          [1.25, -0.45, -4.3],
-          [0.15, 0.12, -5.2],
-        ]
 
     for (let i = 0; i < pointCount; i++) {
       const i3 = i * 3
@@ -181,13 +186,15 @@ export function EmbeddingField({ isCompact, reducedMotion }: EmbeddingFieldProps
     geo.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1))
     geo.setAttribute('aCluster', new THREE.BufferAttribute(clusters, 1))
     return geo
-  }, [isCompact, pointCount])
+  }, [clusterCenters, pointCount])
 
   const initialUniforms = useMemo(
     () => ({
       uTime: { value: 0 },
       uAssemble: { value: reducedMotion ? 1.0 : 0.0 },
       uScrollProgress: { value: 0 },
+      uActiveCluster: { value: 0 },
+      uClusterFocus: { value: 0 },
       uPointerWorld: { value: new THREE.Vector3(99, 99, 0) },
       uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 1.5) },
       uReducedMotion: { value: reducedMotion ? 1.0 : 0.0 },
@@ -212,6 +219,8 @@ export function EmbeddingField({ isCompact, reducedMotion }: EmbeddingFieldProps
 
     embeddingState.scrollProgress +=
       (embeddingState.targetScroll - embeddingState.scrollProgress) * damp
+    embeddingState.clusterFocus +=
+      (embeddingState.targetClusterFocus - embeddingState.clusterFocus) * damp
     embeddingState.pointerX +=
       (embeddingState.targetPointerX - embeddingState.pointerX) * damp
     embeddingState.pointerY +=
@@ -227,6 +236,8 @@ export function EmbeddingField({ isCompact, reducedMotion }: EmbeddingFieldProps
       mat.uniforms.uTime.value = reducedMotion ? 0 : state.clock.elapsedTime
       mat.uniforms.uAssemble.value = reducedMotion ? 1.0 : easedAssemble
       mat.uniforms.uScrollProgress.value = embeddingState.scrollProgress
+      mat.uniforms.uActiveCluster.value = embeddingState.activeCluster
+      mat.uniforms.uClusterFocus.value = embeddingState.clusterFocus
       mat.uniforms.uPixelRatio.value = state.gl.getPixelRatio()
       mat.uniforms.uReducedMotion.value = reducedMotion ? 1.0 : 0.0
 
@@ -236,11 +247,21 @@ export function EmbeddingField({ isCompact, reducedMotion }: EmbeddingFieldProps
       ;(mat.uniforms.uPointerWorld.value as THREE.Vector3).copy(pointerWorldRef.current)
     }
 
-    // Subtle camera drift along embedding clusters driven by scrollProgress
+    // Drift camera through general scroll path and blend toward active project cluster when pinned
     const s = embeddingState.scrollProgress
-    const targetCamX = THREE.MathUtils.lerp(0, isCompact ? 0 : -0.45, s) + embeddingState.pointerX * 0.14
-    const targetCamY = THREE.MathUtils.lerp(0, -0.25, s) + embeddingState.pointerY * 0.1
-    const targetCamZ = THREE.MathUtils.lerp(5.4, 3.6, s)
+    const activeIdx = Math.min(Math.max(Math.round(embeddingState.activeCluster), 0), 5)
+    const [cx, cy, cz] = clusterCenters[activeIdx]
+
+    const scrollCamX = THREE.MathUtils.lerp(0, isCompact ? 0 : -0.45, s)
+    const scrollCamY = THREE.MathUtils.lerp(0, -0.25, s)
+    const scrollCamZ = THREE.MathUtils.lerp(5.4, 3.6, s)
+
+    const focus = embeddingState.clusterFocus
+    const targetCamX =
+      THREE.MathUtils.lerp(scrollCamX, cx * 0.35, focus) + embeddingState.pointerX * 0.14
+    const targetCamY =
+      THREE.MathUtils.lerp(scrollCamY, cy * 0.35, focus) + embeddingState.pointerY * 0.1
+    const targetCamZ = THREE.MathUtils.lerp(scrollCamZ, cz + 4.1, focus)
 
     state.camera.position.x = THREE.MathUtils.damp(state.camera.position.x, targetCamX, 5, dt)
     state.camera.position.y = THREE.MathUtils.damp(state.camera.position.y, targetCamY, 5, dt)

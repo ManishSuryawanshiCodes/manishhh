@@ -6,6 +6,8 @@ export interface EmbeddingMotionState {
   pointerX: number
   pointerY: number
   activeCluster: number
+  targetClusterFocus: number
+  clusterFocus: number
 }
 
 /**
@@ -20,4 +22,6 @@ export const embeddingState: EmbeddingMotionState = {
   pointerX: 0,
   pointerY: 0,
   activeCluster: 0,
+  targetClusterFocus: 0,
+  clusterFocus: 0,
 }
