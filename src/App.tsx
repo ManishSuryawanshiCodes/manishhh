@@ -7,8 +7,9 @@ import { CaseStudyDrawer } from './components/projects/CaseStudyDrawer'
 import { ContactSection } from './components/sections/ContactSection'
 import { ExperienceSection } from './components/sections/ExperienceSection'
 import { Hero } from './components/sections/Hero'
+import { NumbersSection } from './components/sections/NumbersSection'
 import { SelectedWorkSection } from './components/sections/SelectedWorkSection'
-import { SkillsSection } from './components/sections/SkillsSection'
+import { StackSection } from './components/sections/StackSection'
 import { useLenisScroll } from './hooks/useLenisScroll'
 import type { FlagshipProject } from './types/portfolio'
 
@@ -54,8 +55,9 @@ export default function App() {
         <main id="main-content" className="relative z-10">
           <Hero />
           <SelectedWorkSection />
+          <NumbersSection />
           <ExperienceSection />
-          <SkillsSection />
+          <StackSection />
           <ContactSection />
         </main>
 

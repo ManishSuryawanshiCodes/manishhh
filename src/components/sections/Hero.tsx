@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { ArrowDownRight, FileDown } from 'lucide-react'
 import { personalInfo } from '../../data/personal'
+import { MagneticCTA } from '../motion/MotionPrimitives'
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const
 
@@ -67,13 +68,15 @@ export function Hero() {
               transition={{ duration: 0.48, delay: 0.18, ease: EASE_OUT_EXPO }}
               className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center"
             >
-              <a
-                href="#work"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-[#FF5B2E] px-6 text-sm font-semibold text-[#0B0B0C] transition-transform duration-150 hover:opacity-90 active:scale-[0.98]"
-              >
-                <span>Explore Work</span>
-                <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              <MagneticCTA>
+                <a
+                  href="#work"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#FF5B2E] px-6 text-sm font-semibold text-[#0B0B0C] transition-transform duration-150 hover:opacity-90 active:scale-[0.98] sm:w-auto"
+                >
+                  <span>Explore Work</span>
+                  <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </MagneticCTA>
 
               <a
                 href={personalInfo.resumePath}
