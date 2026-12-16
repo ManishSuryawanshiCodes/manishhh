@@ -140,15 +140,17 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </button>
 
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Open ${project.title} GitHub repository`}
-                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-secondary)] hover:text-[var(--ink-primary)]"
-                    >
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </a>
+                    {project.repoUrl && (
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Open ${project.title} GitHub repository`}
+                        className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-secondary)] hover:text-[var(--ink-primary)]"
+                      >
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    )}
                   </div>
                 </div>
               </motion.article>
@@ -181,15 +183,17 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                     <span className="font-mono-tabular text-xs text-[var(--ink-secondary)]">
                       {item.techStack.slice(0, 3).join(' · ')}
                     </span>
-                    <a
-                      href={item.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Open ${item.title} repository on GitHub`}
-                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)]"
-                    >
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </a>
+                    {item.repoUrl && (
+                      <a
+                        href={item.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Open ${item.title} repository on GitHub`}
+                        className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)]"
+                      >
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    )}
                   </div>
                 </div>
               ))}

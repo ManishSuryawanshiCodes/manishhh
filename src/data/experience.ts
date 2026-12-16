@@ -7,12 +7,10 @@ export const experienceData: ExperienceEntry[] = [
     role: 'Founder & Senior Developer',
     period: 'Apr 2026 – Jul 2026',
     location: 'Pune, India',
-    impactMetric: 'Zero-Downtime CI/CD',
-    summary:
-      'Founded an independent digital product studio focused on production web architecture and client software delivery.',
+    impactMetric: 'PM Techno Hubb Shipped',
     highlights: [
-      'Engineered the full web platform for PM Techno Hubb, a Pune STEM & IoT startup, delivering modular React interfaces and documented REST APIs.',
-      'Configured automated CI/CD pipelines across Vercel and Railway with environment parity and zero-downtime releases.',
+      'Built the web platform for PM Techno Hubb (Pune STEM & IoT startup) with React UI and documented REST endpoints.',
+      'Set up automated GitHub-to-Vercel and Railway deployments so updates ship without manual downtime.',
     ],
     stack: ['React', 'TypeScript', 'Node.js', 'REST APIs', 'Vercel', 'Railway'],
   },
@@ -23,11 +21,9 @@ export const experienceData: ExperienceEntry[] = [
     period: 'Mar 2026 – Apr 2026',
     location: 'Pune, India',
     impactMetric: '1,000+ Attendees',
-    summary:
-      'Led digital ticketing and real-time gate infrastructure for a high-concurrency university event.',
     highlights: [
-      'Built an event portal issuing cryptographically signed QR passes for over 1,000 attendees with sub-second gate validation APIs.',
-      'Replaced manual check-in spreadsheets with queued transactional email dispatch, preventing duplicate scans and reconciliation errors.',
+      'Built cryptographic QR ticketing and sub-second gate verification APIs handling over 1,000 event attendees.',
+      'Automated transactional confirmation email queues to replace manual spreadsheets at check-in desks.',
     ],
     stack: ['Node.js', 'MongoDB', 'REST APIs', 'QR Cryptography', 'Email Queues'],
   },
@@ -37,12 +33,10 @@ export const experienceData: ExperienceEntry[] = [
     role: 'Product Lead & Workflow Architect',
     period: 'Dec 2025 – Mar 2026',
     location: 'Pune, India',
-    impactMetric: '40% Overhead Reduction',
-    summary:
-      'Architected and launched an automated B2B workspace OS for service agencies.',
+    impactMetric: '40% Less Manual Admin',
     highlights: [
-      'Cut client administrative overhead by 40% using n8n workflows linking Notion APIs, payment gateways, and CRM webhooks for automated onboarding.',
-      'Designed tiered subscription pricing and ran direct outreach across Pune agencies to secure early beta deployments.',
+      'Cut manual client admin work by 40% via n8n workflows linking Notion APIs, payment gateways, and CRM webhooks.',
+      'Structured subscription tiers and ran Pune B2B agency outreach to onboard early beta clients.',
     ],
     stack: ['n8n', 'Notion API', 'Payment Gateways', 'CRM Webhooks', 'B2B SaaS'],
   },

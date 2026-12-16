@@ -222,15 +222,21 @@ export function CaseStudyDrawer({ project, onClose }: CaseStudyDrawerProps) {
             </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] pt-6">
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#2563EB] px-5 text-sm font-semibold text-white transition-transform duration-150 hover:bg-[#1D4ED8] active:scale-[0.98] dark:bg-[#60A5FA] dark:text-[#0B0E17]"
-              >
-                <span>View on GitHub</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              {project.repoUrl ? (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FF5B2E] px-5 text-sm font-semibold text-[#0B0B0C] transition-transform duration-150 active:scale-[0.98]"
+                >
+                  <span>View on GitHub</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              ) : (
+                <span className="font-mono-tabular inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border-subtle)] px-4 text-xs text-[var(--ink-secondary)]">
+                  {project.accessStatus}
+                </span>
+              )}
 
               {hasValidLiveUrl && (
                 <a

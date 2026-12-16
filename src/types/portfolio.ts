@@ -10,6 +10,7 @@ export type ProjectCategory =
 export interface TelemetryMetric {
   label: string
   value: string
+  note?: string
 }
 
 export interface PersonalInfo {
@@ -37,10 +38,9 @@ export interface ExperienceEntry {
   role: string
   period: string
   location: string
-  summary: string
+  impactMetric: string
   highlights: string[]
   stack: string[]
-  impactMetric: string
 }
 
 export interface EducationEntry {
@@ -64,24 +64,31 @@ export interface ArchitectureStep {
   detail: string
 }
 
+export interface EngineeringDecision {
+  choice: string
+  tradeoff: string
+}
+
 export interface FlagshipProject {
   id: string
   slug: string
   indexLabel: string
+  clusterIndex: number
   title: string
   subtitle: string
   category: Exclude<ProjectCategory, 'All'>
   period: string
   metricBadge: string
   shortImpact: string
-  summary: string
   problem: string
   architecture: ArchitectureStep[]
+  decisions: EngineeringDecision[]
   highlights: string[]
   metrics: TelemetryMetric[]
   techStack: string[]
-  githubUrl: string
+  repoUrl?: string
   liveUrl?: string
+  accessStatus: 'Public Repo' | 'Private / NDA'
 }
 
 export interface ArchiveProject {
@@ -91,13 +98,12 @@ export interface ArchiveProject {
   category: Exclude<ProjectCategory, 'All'>
   summary: string
   techStack: string[]
-  githubUrl: string
-  liveUrl?: string
+  repoUrl?: string
+  accessStatus: 'Public Repo' | 'Private / NDA'
 }
 
 export interface SkillGroup {
   id: string
   category: string
-  description: string
   skills: string[]
 }
