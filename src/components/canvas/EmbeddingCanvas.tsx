@@ -1,6 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode, useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { PerformanceMonitor } from '@react-three/drei'
 import { EmbeddingField } from './EmbeddingField'
 import { embeddingState } from './embeddingState'
 
@@ -59,7 +58,6 @@ function detectLowPowerDevice(): boolean {
 }
 
 export default function EmbeddingCanvas() {
-  const [mountedAfterPaint, setMountedAfterPaint] = useState(false)
   const [isCompact, setIsCompact] = useState<boolean>(() => detectLowPowerDevice())
   const [dpr, setDpr] = useState<number>(() => (detectLowPowerDevice() ? 1 : 1.5))
   const [reducedMotion, setReducedMotion] = useState<boolean>(() =>
@@ -68,22 +66,6 @@ export default function EmbeddingCanvas() {
       : false,
   )
   const [webglReady, setWebglReady] = useState<boolean>(() => detectWebGLSupport())
-
-  // Lazy-mount WebGL after first paint so LCP typography paints immediately
-  useEffect(() => {
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
-      cancelIdleCallback?: (id: number) => void
-    }
-
-    if (typeof win.requestIdleCallback === 'function') {
-      const id = win.requestIdleCallback(() => setMountedAfterPaint(true), { timeout: 180 })
-      return () => win.cancelIdleCallback?.(id)
-    }
-
-    const timer = window.setTimeout(() => setMountedAfterPaint(true), 60)
-    return () => window.clearTimeout(timer)
-  }, [])
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -112,7 +94,7 @@ export default function EmbeddingCanvas() {
     }
   }, [])
 
-  if (!webglReady || !mountedAfterPaint) {
+  if (!webglReady) {
     return <StaticPosterFallback />
   }
 
@@ -132,6 +114,8 @@ export default function EmbeddingCanvas() {
             alpha: true,
           }}
           onCreated={({ gl }) => {
+            gl.domElement.setAttribute('aria-hidden', 'true')
+            gl.domElement.setAttribute('tabindex', '-1')
             const onLost = (e: Event) => {
               e.preventDefault()
               setWebglReady(false)
@@ -139,12 +123,6 @@ export default function EmbeddingCanvas() {
             gl.domElement.addEventListener('webglcontextlost', onLost, false)
           }}
         >
-          <PerformanceMonitor
-            onDecline={() => {
-              setDpr(1)
-              setIsCompact(true)
-            }}
-          />
           <EmbeddingField isCompact={isCompact} reducedMotion={reducedMotion} />
         </Canvas>
       </div>

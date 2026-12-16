@@ -95,9 +95,9 @@ export function NumbersSection() {
                   formatCommas={item.formatCommas}
                 />
               </dd>
-              <p className="font-mono-tabular mt-3 text-xs text-[#8A8A85]">
+              <dd className="font-mono-tabular mt-3 text-xs text-[#8A8A85]">
                 {item.note}
-              </p>
+              </dd>
             </Reveal>
           ))}
         </dl>

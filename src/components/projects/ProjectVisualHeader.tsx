@@ -24,8 +24,8 @@ export function ProjectVisualHeader({
                 PDF Chunks (512t)
               </span>
             </div>
-            <div className="rounded-lg border border-[#FF5B2E]/40 bg-[#FF5B2E]/10 px-3 py-1.5">
-              <span className="font-mono-tabular text-[11px] font-medium text-[#FF5B2E]">
+            <div className="rounded-lg border border-[#FF5B2E]/45 bg-[#FF5B2E]/12 px-3 py-1.5">
+              <span className="font-mono-tabular text-[11px] font-medium text-[#FF8C6B]">
                 ChromaDB Cosine
               </span>
             </div>
@@ -66,7 +66,7 @@ export function ProjectVisualHeader({
                 <Coffee className="h-3.5 w-3.5 text-[#FF5B2E]" />
                 BOT #14
               </span>
-              <span className="rounded border border-[#FF5B2E]/35 bg-[#FF5B2E]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#FF5B2E]">
+              <span className="rounded border border-[#FF5B2E]/45 bg-[#FF5B2E]/12 px-1.5 py-0.5 font-mono text-[10px] text-[#FF8C6B]">
                 03:18 SLA
               </span>
             </div>
@@ -86,7 +86,7 @@ export function ProjectVisualHeader({
             <div className="rounded-lg border border-[rgba(237,234,227,0.12)] bg-[#0B0B0C] px-3 py-1.5 font-mono text-[11px] text-[#EDEAE3]">
               68-Item Menu
             </div>
-            <div className="rounded-lg border border-[#FF5B2E]/35 bg-[#FF5B2E]/10 px-3 py-1.5 font-mono text-[11px] text-[#FF5B2E]">
+            <div className="rounded-lg border border-[#FF5B2E]/45 bg-[#FF5B2E]/12 px-3 py-1.5 font-mono text-[11px] text-[#FF8C6B]">
               80mm Thermal
             </div>
           </div>
@@ -154,7 +154,7 @@ export function ProjectVisualHeader({
               &ldquo;Coffee 180 &amp; run 5km&rdquo;
             </div>
             <div className="mt-2.5 flex gap-2">
-              <span className="rounded border border-[#FF5B2E]/35 bg-[#FF5B2E]/10 px-2 py-0.5 font-mono text-[10px] text-[#FF5B2E]">
+              <span className="rounded border border-[#FF5B2E]/45 bg-[#FF5B2E]/12 px-2 py-0.5 font-mono text-[10px] text-[#FF8C6B]">
                 Expense: ₹180
               </span>
               <span className="rounded border border-[rgba(237,234,227,0.12)] bg-[#141416] px-2 py-0.5 font-mono text-[10px] text-[#8A8A85]">

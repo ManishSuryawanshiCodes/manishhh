@@ -17,7 +17,7 @@ export function Footer() {
           <button
             type="button"
             onClick={() => setEasterAck((prev) => !prev)}
-            className="font-mono-tabular text-[11px] text-[#8A8A85]/70 transition-colors hover:text-[#FF5B2E]"
+            className="font-mono-tabular min-h-[36px] text-xs text-[#8A8A85] transition-colors hover:text-[#FF5B2E]"
             title="Former 3D mascot status"
           >
             {easterAck ? '[RobotExpressive.glb → /dev/null]' : '[v1_bot: retired]'}

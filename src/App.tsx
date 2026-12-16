@@ -1,19 +1,24 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion, MotionConfig, useScroll } from 'framer-motion'
-import { CommandPalette } from './components/layout/CommandPalette'
+import { DeferredEmbeddingCanvas } from './components/canvas/DeferredEmbeddingCanvas'
 import { Footer } from './components/layout/Footer'
 import { Navbar } from './components/layout/Navbar'
 import { useLenisScroll } from './hooks/useLenisScroll'
-import { CaseStudyPage } from './pages/CaseStudyPage'
 import { HomePage } from './pages/HomePage'
 
-const EmbeddingCanvas = lazy(() => import('./components/canvas/EmbeddingCanvas'))
+const CaseStudyPage = lazy(() =>
+  import('./pages/CaseStudyPage').then((m) => ({ default: m.CaseStudyPage })),
+)
+const CommandPalette = lazy(() =>
+  import('./components/layout/CommandPalette').then((m) => ({
+    default: m.CommandPalette,
+  })),
+)
 
 export default function App() {
   useLenisScroll()
   const [commandOpen, setCommandOpen] = useState(false)
-  const { scrollYProgress } = useScroll()
+  const progressBarRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
 
   useEffect(() => {
@@ -27,41 +32,65 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
+  useEffect(() => {
+    let rafPending = false
+    const updateProgress = () => {
+      rafPending = false
+      const bar = progressBarRef.current
+      if (!bar) return
+      const maxScroll = Math.max(
+        document.documentElement.scrollHeight - window.innerHeight,
+        1,
+      )
+      const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1)
+      bar.style.transform = `scaleX(${ratio})`
+    }
+
+    const onScroll = () => {
+      if (rafPending) return
+      rafPending = true
+      requestAnimationFrame(updateProgress)
+    }
+
+    updateProgress()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [location.pathname])
+
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#0B0B0C] text-[#EDEAE3]">
+    <div className="relative min-h-screen bg-[#0B0B0C] text-[#EDEAE3]">
+      <DeferredEmbeddingCanvas />
+
+      {/* Top GPU-only Scroll Progress Hairline */}
+      <div
+        ref={progressBarRef}
+        aria-hidden="true"
+        style={{ transform: 'scaleX(0)' }}
+        className="fixed top-0 right-0 left-0 z-50 h-[2px] origin-left bg-[#FF5B2E]"
+      />
+
+      <Navbar onOpenCommandPalette={() => setCommandOpen(true)} />
+
+      <main id="main-content" className="relative z-10">
         <Suspense fallback={null}>
-          <EmbeddingCanvas />
+          <Routes location={location} key={location.pathname}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/work/:slug" element={<CaseStudyPage />} />
+            <Route path="*" element={<HomePage />} />
+          </Routes>
         </Suspense>
+      </main>
 
-        {/* Top GPU-only Scroll Progress Hairline */}
-        <motion.div
-          aria-hidden="true"
-          style={{ scaleX: scrollYProgress }}
-          className="fixed top-0 right-0 left-0 z-50 h-[2px] origin-left bg-[#FF5B2E]"
-        />
+      <Footer />
 
-        <Navbar onOpenCommandPalette={() => setCommandOpen(true)} />
-
-        <main id="main-content" className="relative z-10">
-          <AnimatePresence mode="wait">
-            <Routes location={location} key={location.pathname}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/work/:slug" element={<CaseStudyPage />} />
-              <Route path="*" element={<HomePage />} />
-            </Routes>
-          </AnimatePresence>
-        </main>
-
-        <Footer />
-
-        {commandOpen && (
+      {commandOpen && (
+        <Suspense fallback={null}>
           <CommandPalette
             isOpen={commandOpen}
             onClose={() => setCommandOpen(false)}
           />
-        )}
-      </div>
-    </MotionConfig>
+        </Suspense>
+      )}
+    </div>
   )
 }

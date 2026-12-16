@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, Lock } from 'lucide-react'
 import { ProjectVisualHeader } from '../components/projects/ProjectVisualHeader'
 import { flagshipProjects } from '../data/projects'
@@ -38,13 +37,7 @@ export function CaseStudyPage() {
   const nextProject = flagshipProjects[(index + 1) % flagshipProjects.length]
 
   return (
-    <motion.article
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto max-w-[1120px] px-5 pt-28 pb-24 sm:px-8 sm:pt-32 lg:px-12"
-    >
+    <article className="editorial-enter mx-auto max-w-[1120px] px-5 pt-28 pb-24 sm:px-8 sm:pt-32 lg:px-12">
       <Link
         to="/#work"
         className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium text-[#8A8A85] transition-colors hover:text-[#EDEAE3]"
@@ -122,9 +115,9 @@ export function CaseStudyPage() {
               {metric.value}
             </dd>
             {metric.note && (
-              <p className="font-mono-tabular mt-1 text-xs text-[#8A8A85]">
+              <dd className="font-mono-tabular mt-1 text-xs text-[#8A8A85]">
                 {metric.note}
-              </p>
+              </dd>
             )}
           </div>
         ))}
@@ -237,6 +230,6 @@ export function CaseStudyPage() {
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </footer>
-    </motion.article>
+    </article>
   )
 }

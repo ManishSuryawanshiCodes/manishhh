@@ -80,7 +80,7 @@ export function ExperienceSection() {
                     <p className="mt-1 text-sm font-medium text-[#8A8A85]">
                       {role.role} · {role.location}
                     </p>
-                    <span className="font-mono-tabular mt-4 inline-block rounded border border-[#FF5B2E]/35 bg-[#FF5B2E]/10 px-2.5 py-1 text-[11px] font-medium text-[#FF5B2E]">
+                    <span className="font-mono-tabular mt-4 inline-block rounded border border-[#FF5B2E]/45 bg-[#FF5B2E]/12 px-2.5 py-1 text-[11px] font-medium text-[#FF8C6B]">
                       {role.impactMetric}
                     </span>
                   </div>

@@ -120,6 +120,19 @@
     radial-gradient(circle at 26% 74%, rgba(237, 234, 227, 0.05), transparent 42%);
 }
 
+@keyframes editorial-enter {
+  from {
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.editorial-enter {
+  animation: editorial-enter var(--dur-ui) var(--ease-editorial) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

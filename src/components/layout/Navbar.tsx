@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { FileDown, Menu, X } from 'lucide-react'
 import { personalInfo } from '../../data/personal'
@@ -23,12 +23,16 @@ function isAppleDevice(): boolean {
 export function Navbar({ onOpenCommandPalette }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [isMac] = useState<boolean>(() => isAppleDevice())
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
   const location = useLocation()
   const navigate = useNavigate()
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && mobileOpen) setMobileOpen(false)
+      if (e.key === 'Escape' && mobileOpen) {
+        setMobileOpen(false)
+        menuButtonRef.current?.focus()
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -82,11 +86,11 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
           <button
             type="button"
             onClick={onOpenCommandPalette}
-            aria-label="Open command palette"
             className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[rgba(237,234,227,0.12)] bg-[#141416] px-3 text-xs font-medium text-[#EDEAE3] transition-colors hover:border-[#FF5B2E]"
           >
             <span className="text-[#8A8A85]">Search</span>
-            <kbd className="font-mono-tabular text-[11px] text-[#EDEAE3]">
+            <span className="sr-only"> commands</span>
+            <kbd aria-hidden="true" className="font-mono-tabular text-[11px] text-[#EDEAE3]">
               {isMac ? '⌘K' : 'Ctrl K'}
             </kbd>
           </button>
@@ -105,12 +109,13 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
           <button
             type="button"
             onClick={onOpenCommandPalette}
-            aria-label="Open command palette"
             className="font-mono-tabular inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[rgba(237,234,227,0.12)] bg-[#141416] px-3 text-xs text-[#EDEAE3]"
           >
-            {isMac ? '⌘K' : 'Ctrl K'}
+            <span>{isMac ? '⌘K' : 'Ctrl K'}</span>
+            <span className="sr-only"> Search commands</span>
           </button>
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}

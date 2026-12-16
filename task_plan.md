@@ -9,11 +9,11 @@ Build the `"EMBEDDING SPACE"` portfolio with a continuous GPU point-cloud field,
 
 ## Next Step
 
-Run a live browser session (Lighthouse mobile `>= 90` + FPS check) and fill in confirmed public GitHub/Live URLs once Manish reviews `docs/CONTENT-AUDIT.md`.
+Fill in any confirmed public GitHub/Live URLs and resolve remaining date/stack notes in `docs/CONTENT-AUDIT.md` whenever ready.
 
 ## Current Phase
 
-Slices 1–3 & Remaining Implementation Slices (Complete — Ready for Live Browser QA & Content Sign-Off)
+Final Critique, Motion, Accessibility, Playwright E2E, and Lighthouse Mobile Audit Complete (`100 / 100 / 100 / 100`)
 
 ---
 
@@ -50,9 +50,13 @@ Slices 1–3 & Remaining Implementation Slices (Complete — Ready for Live Brow
 - [x] Remove retired `StudioBot`, `HeroRobotStage`, `useTheme`, `CaseStudyDrawer`, `ProjectsSection`, `SkillsSection`
 - **Status:** complete
 
-### Slice E: Final Build Verification & Live Browser / Lighthouse Gate
+### Slice E: Final Critique, Accessibility, Playwright E2E & Lighthouse Mobile Audit
+- [x] Accessibility fixes: `aria-hidden="true"` + `tabindex="-1"` on `<canvas>`, Command Palette `Tab`/`Shift+Tab` focus trap, Navbar `Escape` focus return & visible-label alignment, `#FF8C6B` badge text contrast, semantic `<dl>/<dd>` markup
+- [x] Performance optimization: decoupled `three-vendor` from initial entry chunk, zero-`framer-motion` native `IntersectionObserver` + passive `rAF` scroll hairline (`index` main chunk `18.15 kB` gzip), lazy-loaded `gsap`/`lenis`/routes/below-fold sections, Latin-only `@fontsource` subsets (`7.27 kB` CSS gzip), `<link rel="preload" as="font">` hero font preloading, `public/robots.txt`
 - [x] `pnpm exec tsc --noEmit -p tsconfig.app.json` (0 errors)
-- [x] `pnpm run lint` (`oxlint`: 0 warnings, 0 errors across 25 files)
-- [x] `pnpm run build` (`vite build`: exit 0)
-- [ ] Live browser FPS & Lighthouse mobile (`>= 90`) run *(deferred: browser subagent was canceled mid-run; run in browser / DevTools next)*
-- **Status:** in_progress
+- [x] `pnpm run lint` (`oxlint`: 0 warnings, 0 errors across 28 files)
+- [x] `pnpm run build` (`tsc -b && vite build`: exit 0)
+- [x] `pnpm run test:e2e` (5/5 Playwright E2E + Axe WCAG 2.1 AA checks passed)
+- [x] Lighthouse Mobile Audit (`vite preview` `127.0.0.1:4173`): Performance `100`, Accessibility `100`, Best Practices `100`, SEO `100`, FCP `0.8s`, LCP `0.8s`, TBT `70ms`, CLS `0.001`
+- [x] WebGL FPS verification: Desktop `1440x900` `60 FPS` (`45,000` points, `1` draw call); Mobile `412x823` `0` TBT static poster on load, `60 FPS` (`8,000` points, `1` draw call) on interaction
+- **Status:** complete

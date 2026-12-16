@@ -1,7 +1,4 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { motion, useInView } from 'framer-motion'
-
-const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const
 
 interface RevealProps {
   children: ReactNode
@@ -10,16 +7,43 @@ interface RevealProps {
 }
 
 export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false,
+  )
+
+  useEffect(() => {
+    if (visible) return
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '-48px 0px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [visible])
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-48px' }}
-      transition={{ duration: 0.55, delay, ease: EDITORIAL_EASE }}
+    <div
+      ref={ref}
+      style={{
+        opacity: visible ? 1 : 0,
+        transform: visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, 18px, 0)',
+        transition: `opacity var(--dur-reveal) var(--ease-editorial) ${delay}s, transform var(--dur-reveal) var(--ease-editorial) ${delay}s`,
+      }}
       className={className}
     >
       {children}
-    </motion.div>
+    </div>
   )
 }
 
@@ -58,7 +82,7 @@ export function MagneticCTA({ children, className = '' }: MagneticCTAProps) {
       onPointerLeave={handlePointerLeave}
       style={{
         transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
-        transition: 'transform 150ms cubic-bezier(0.22, 1, 0.36, 1)',
+        transition: 'transform var(--dur-micro) var(--ease-editorial)',
       }}
       className={`inline-block ${className}`}
     >
@@ -83,19 +107,32 @@ export function CountUpMetric({
   formatCommas = false,
 }: CountUpMetricProps) {
   const spanRef = useRef<HTMLSpanElement>(null)
-  const inView = useInView(spanRef, { once: true, margin: '-40px' })
-  const [displayValue, setDisplayValue] = useState<number>(() => {
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return target
-    }
-    return 0
-  })
+  const [inView, setInView] = useState(false)
+  const reducedMotion =
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  const [displayValue, setDisplayValue] = useState<number>(() => (reducedMotion ? target : 0))
 
   useEffect(() => {
-    if (!inView) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return
-    }
+    if (reducedMotion) return
+    const el = spanRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '-40px 0px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [reducedMotion])
+
+  useEffect(() => {
+    if (!inView || reducedMotion) return
 
     let rafId = 0
     const start = performance.now()
@@ -114,14 +151,15 @@ export function CountUpMetric({
 
     rafId = requestAnimationFrame(step)
     return () => cancelAnimationFrame(rafId)
-  }, [inView, target])
+  }, [inView, reducedMotion, target])
 
+  const shownValue = reducedMotion ? target : displayValue
   const formatted =
     decimals > 0
-      ? displayValue.toFixed(decimals)
+      ? shownValue.toFixed(decimals)
       : formatCommas
-        ? Math.round(displayValue).toLocaleString('en-US')
-        : String(Math.round(displayValue))
+        ? Math.round(shownValue).toLocaleString('en-US')
+        : String(Math.round(shownValue))
 
   return (
     <span ref={spanRef}>

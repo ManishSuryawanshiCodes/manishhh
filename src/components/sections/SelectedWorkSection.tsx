@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowRight, ArrowUpRight, Lock } from 'lucide-react'
 import { archiveProjects, flagshipProjects } from '../../data/projects'
 import { embeddingState } from '../canvas/embeddingState'
 import { ProjectVisualHeader } from '../projects/ProjectVisualHeader'
-
-gsap.registerPlugin(ScrollTrigger)
 
 const CLUSTER_COORDS = [
   'vec[0.91, -0.14, 0.42]',
@@ -20,53 +16,87 @@ const CLUSTER_COORDS = [
 
 export function SelectedWorkSection() {
   const pinStageRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<{ start: number; end: number; kill: () => void } | null>(null)
+  const stUpdateRef = useRef<(() => void) | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
 
   useEffect(() => {
     const stage = pinStageRef.current
     if (!stage) return
 
-    const mm = gsap.matchMedia()
-    mm.add(
+    const canPin = window.matchMedia(
       '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
-      () => {
-        const trigger = ScrollTrigger.create({
-          trigger: stage,
-          start: 'top top+=72',
-          end: '+=2400',
-          pin: true,
-          scrub: 0.4,
-          onEnter: () => {
-            embeddingState.targetClusterFocus = 1
-          },
-          onLeave: () => {
-            embeddingState.targetClusterFocus = 0
-          },
-          onEnterBack: () => {
-            embeddingState.targetClusterFocus = 1
-          },
-          onLeaveBack: () => {
-            embeddingState.targetClusterFocus = 0
-          },
-          onUpdate: (self) => {
-            const nextIdx = Math.min(
-              flagshipProjects.length - 1,
-              Math.floor(self.progress * flagshipProjects.length),
-            )
-            embeddingState.activeCluster = self.progress * (flagshipProjects.length - 1)
-            setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx))
-          },
-        })
-
-        return () => {
-          embeddingState.targetClusterFocus = 0
-          trigger.kill()
-        }
-      },
     )
+    if (!canPin.matches) return
+
+    let cancelled = false
+    let cleanupPin: (() => void) | undefined
+
+    void (async () => {
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import('gsap'),
+        import('gsap/ScrollTrigger'),
+      ])
+      if (cancelled) return
+
+      gsap.registerPlugin(ScrollTrigger)
+      const mm = gsap.matchMedia()
+      mm.add(
+        '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+        () => {
+          const trigger = ScrollTrigger.create({
+            trigger: stage,
+            start: 'top top+=72',
+            end: '+=2400',
+            pin: true,
+            scrub: 0.4,
+            onEnter: () => {
+              embeddingState.targetClusterFocus = 1
+            },
+            onLeave: () => {
+              embeddingState.targetClusterFocus = 0
+            },
+            onEnterBack: () => {
+              embeddingState.targetClusterFocus = 1
+            },
+            onLeaveBack: () => {
+              embeddingState.targetClusterFocus = 0
+            },
+            onUpdate: (self) => {
+              const nextIdx = Math.min(
+                flagshipProjects.length - 1,
+                Math.floor(self.progress * flagshipProjects.length),
+              )
+              embeddingState.activeCluster = self.progress * (flagshipProjects.length - 1)
+              setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx))
+            },
+          })
+
+          triggerRef.current = trigger
+          stUpdateRef.current = () => ScrollTrigger.update()
+
+          return () => {
+            triggerRef.current = null
+            stUpdateRef.current = null
+            embeddingState.targetClusterFocus = 0
+            trigger.kill()
+          }
+        },
+      )
+
+      const rafId = requestAnimationFrame(() => {
+        ScrollTrigger.refresh()
+      })
+
+      cleanupPin = () => {
+        cancelAnimationFrame(rafId)
+        mm.revert()
+      }
+    })()
 
     return () => {
-      mm.revert()
+      cancelled = true
+      cleanupPin?.()
       embeddingState.targetClusterFocus = 0
     }
   }, [])
@@ -77,6 +107,14 @@ export function SelectedWorkSection() {
     setActiveIndex(index)
     embeddingState.activeCluster = index
     embeddingState.targetClusterFocus = 1
+    const trigger = triggerRef.current
+    if (trigger) {
+      const span = trigger.end - trigger.start
+      const targetY =
+        trigger.start + ((index + 0.5) / flagshipProjects.length) * span
+      window.scrollTo({ top: targetY, behavior: 'auto' })
+      stUpdateRef.current?.()
+    }
   }
 
   return (
