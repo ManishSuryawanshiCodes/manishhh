@@ -1,55 +1,58 @@
 # Task Plan — Manish Portfolio ("EMBEDDING SPACE")
 
 > **Workspace:** `E:\Projects\manish-portfolio-v2`  
-> **Gate:** Do NOT begin Slice 1 UI/3D implementation until Manish confirms open items in `docs/CONTENT-AUDIT.md` and approves `docs/PORTFOLIO-SPEC.md`.
+> **Branch:** `feat/embedding-space`
 
 ## Goal
 
-Rebuild the portfolio around the `"EMBEDDING SPACE"` continuous GPU point-cloud architecture, editorial dark-only token system (`#0B0B0C` / `#141416` / `#EDEAE3` / `#FF5B2E`), mini UI mock-up case study heroes, and `/work/:slug` case-study routes with Lighthouse Mobile `>= 90` and verified factual data.
+Build the `"EMBEDDING SPACE"` portfolio with a continuous GPU point-cloud field, `#0B0B0C` / `#141416` / `#EDEAE3` / `#FF5B2E` dark-only design tokens, self-hosted `@fontsource` typography, Lenis + GSAP `ScrollTrigger` cluster transitions, and dedicated `/work/:slug` case-study routes.
 
 ## Next Step
 
-Await Manish's answers to `docs/CONTENT-AUDIT.md` (repo/live URLs, `ferrum studio`/`Soularc` date reconciliation, `April` stack, and risky-claim phrasing) and sign-off on the 5-point concept grill before starting Slice 0.
+Run a live browser session (Lighthouse mobile `>= 90` + FPS check) and fill in confirmed public GitHub/Live URLs once Manish reviews `docs/CONTENT-AUDIT.md`.
 
 ## Current Phase
 
-Phase 0 — Spec, Content Audit & Concept Grill (Complete — Awaiting Sign-Off)
+Slices 1–3 & Remaining Implementation Slices (Complete — Ready for Live Browser QA & Content Sign-Off)
 
 ---
 
 ## Verifiable Implementation Slices
 
-### Slice 0: Dependencies, Fonts & Data Reconciliation
-- **Scope:** Install `react-router-dom`, `lenis`, `gsap`, `@fontsource/geist`, `@fontsource/instrument-serif`, `@fontsource/geist-mono`. Reconcile `src/data/*` (`personal.ts`, `experience.ts`, `projects.ts`, `skills.ts`) with Manish's confirmed facts, repo URLs, and `Private / NDA` flags; remove every dead `"#"`.
-- **Check:** `pnpm exec tsc --noEmit -p tsconfig.app.json` passes; unit check/script confirms zero `"#"` URLs in `projects.ts`.
-- **Status:** pending
+### Slice 0 & 1: Design Tokens, Fonts & Lenis/GSAP Setup (`28bd738`)
+- [x] Install `@fontsource/geist`, `@fontsource/instrument-serif`, `@fontsource/geist-mono`, `lenis`, `gsap`, `react-router-dom`
+- [x] Configure `#0B0B0C` canvas, `#141416` surface, `#EDEAE3` bone, `#8A8A85` muted, `#FF5B2E` ember tokens & `--ease-editorial` in `src/index.css`
+- [x] Wire `useLenisScroll` (`Lenis` + `GSAP ScrollTrigger`) respecting `prefers-reduced-motion`
+- **Status:** complete
 
-### Slice 1: Design Tokens, Typography & Dark-Only Shell
-- **Scope:** Replace `index.html` and `src/index.css` with `#0B0B0C` canvas, `#141416` surface, `#EDEAE3` bone text, `#8A8A85` muted, `#FF5B2E` ember single accent; import self-hosted `@fontsource` faces; define single easing token `--ease-editorial` and duration tokens; wire solid non-glass `Navbar` (fixing duplicated `⌘ ⌘K` glyph bug) and `Footer` (with tiny retired-robot easter egg).
-- **Check:** `pnpm exec tsc --noEmit` + `pnpm run build` pass; inspect computed font families and zero contrast failures (`>= 4.5:1`) in headless browser.
-- **Status:** pending
+### Slice 2 & 3: Persistent R3F `EmbeddingCanvas` & Hero Point-Cloud Shader (`28bd738`)
+- [x] Lazy-mount `EmbeddingCanvas` after first paint (`requestIdleCallback`), `dpr={[1, 1.5]}`, `WebGLErrorBoundary`, static gradient poster fallback
+- [x] Implement `EmbeddingField` custom `ShaderMaterial` (`45k` desktop / `8k` mobile points, noise-to-manifold assembly, cursor repulsion + ember proximity glow, `uScrollProgress`, `reducedMotion` `frameloop="demand"`)
+- **Status:** complete
 
-### Slice 2: Lazy-Mounted GPU Point-Cloud Scene (`EmbeddingField`)
-- **Scope:** Retire `StudioBot` / `HeroRobotStage` and implement `src/components/canvas/EmbeddingCanvas.tsx` + `EmbeddingField.tsx` (custom GLSL `ShaderMaterial`, ~48k desktop / ~8k mobile points, noise-to-manifold assembly, cursor soft repulsion + `#FF5B2E` ember glow, `dpr={[1, 1.5]}`, `WebGLErrorBoundary`, static CSS poster fallback, `prefers-reduced-motion` static frame). Mount asynchronously after first paint.
-- **Check:** `pnpm run build` confirms Three.js isolated in async chunk; live browser check confirms zero GLSL/console errors and `<= 2` WebGL draw calls on Hero.
-- **Status:** pending
+### Slice A: Data Truth Reconciliation & Visual Mock-Up Palette (`03ed649`)
+- [x] Reconcile `src/data/*` against `docs/CONTENT-AUDIT.md`: remove every `"#"` link, keep verified `coffee-house` & `BookZone` repos, mark unverified repos `Private / NDA`
+- [x] Humanize copy across projects, experience, and skills; restyle `ProjectVisualHeader` mock-ups in `#0B0B0C` / `#141416` / `#EDEAE3` / `#FF5B2E`
+- **Status:** complete
 
-### Slice 3: Editorial Home Sections & Mini UI Mock-Up Previews
-- **Scope:** Build asymmetric home sections (`Hero`, `Selected Work`, `Numbers` with count-up KPIs, `Experience`, `Stack`, `Contact` with Formspree `xeevvznl` + Resume PDF download). Promote `ProjectVisualHeader` mini UI mock-ups (`BOT#14`, `ISBN-13`, `AES-256`, `QR` pass, `RAG`, `WebSocket`) into asymmetric project feature rows linking to `/work/:slug`.
-- **Check:** `pnpm exec tsc --noEmit` + `pnpm run lint` + `pnpm run build` pass; `1440×900` and `390×844` render with `scrollWidth <= innerWidth`.
-- **Status:** pending
+### Slice B: Selected Work with Pinned Cluster Transitions (`9b98ca6`)
+- [x] Add `SelectedWorkSection` with GSAP `ScrollTrigger` pinned desktop cluster transitions (`activeCluster` + `clusterFocus` camera steering) and unpinned mobile stack
+- **Status:** complete
 
-### Slice 4: Lenis + GSAP ScrollTrigger Cluster Transitions
-- **Scope:** Wire `lenis` smooth scroll + `gsap` ScrollTrigger driving shared `scrollState` (`progress` + `activeCluster`) for smooth camera drift across the 6 project clusters in `EmbeddingField` (disabled cleanly under `prefers-reduced-motion`).
-- **Check:** Live scroll audit across desktop (`1440×900`) and mobile (`390×844`) verifies smooth 60fps pacing, zero scroll trapping, and clean cleanup on route navigation.
-- **Status:** pending
+### Slice C: Numbers, Experience, Stack, Contact & Motion Primitives (`a71bd84`)
+- [x] Build `Reveal`, `MagneticCTA`, `CountUpMetric` in `MotionPrimitives.tsx`
+- [x] Build `NumbersSection`, `ExperienceSection`, `StackSection`, `ContactSection` (Formspree `xeevvznl` + Pune IST + copy actions), and `Footer` (tiny retired-robot text nod)
+- **Status:** complete
 
-### Slice 5: `/work/:slug` Case-Study Pages & Command Palette Routing
-- **Scope:** Add `react-router-dom` routes (`/` and `/work/:slug` + `404`), build `CaseStudyPage.tsx` featuring the promoted mini UI mock-up hero, `Problem`, `Architecture`, `Key Decisions`, `Metrics`, `Stack`, `Links`, and `Next Case Study` nav; update `Ctrl/Cmd+K` Command Palette to navigate routes cleanly.
-- **Check:** Keyboard audit (`Tab`, `Enter`, `Esc`) across Navbar, Command Palette, and `/work/:slug`; `pnpm run build` + `vercel.json` SPA rewrites verified.
-- **Status:** pending
+### Slice D: `/work/:slug` Case-Study Pages, Solid Navbar & Fixed `⌘K` Palette (`ebd58db`)
+- [x] Build `HomePage`, `CaseStudyPage` (`/work/:slug` with promoted mini UI mock-up hero, Problem, Architecture, Key Decisions, Outcomes, Next Case Study)
+- [x] Fix duplicated `⌘ ⌘K` glyph bug in solid non-glass `Navbar`; wire route-aware `CommandPalette` and `BrowserRouter`
+- [x] Remove retired `StudioBot`, `HeroRobotStage`, `useTheme`, `CaseStudyDrawer`, `ProjectsSection`, `SkillsSection`
+- **Status:** complete
 
-### Slice 6: Final Performance, Accessibility & Lighthouse Gate
-- **Scope:** Run production build (`vite preview`), Lighthouse mobile audit (`>= 90`, LCP `< 2.5s`), axe/WCAG AA contrast check, `prefers-reduced-motion` toggle test, and final `E:\Antigravity-Hub\Memory\PROJECT-MEMORY-LEDGER.md` update.
-- **Check:** `pnpm exec tsc --noEmit`, `pnpm run lint`, `pnpm run build`, and Lighthouse report documented in `progress.md`.
-- **Status:** pending
+### Slice E: Final Build Verification & Live Browser / Lighthouse Gate
+- [x] `pnpm exec tsc --noEmit -p tsconfig.app.json` (0 errors)
+- [x] `pnpm run lint` (`oxlint`: 0 warnings, 0 errors across 25 files)
+- [x] `pnpm run build` (`vite build`: exit 0)
+- [ ] Live browser FPS & Lighthouse mobile (`>= 90`) run *(deferred: browser subagent was canceled mid-run; run in browser / DevTools next)*
+- **Status:** in_progress

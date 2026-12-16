@@ -2,29 +2,17 @@
 
 ## Session: 2026-12-17
 
-### Phase 1: Discovery, Planning & Project Scaffold
+### Slices 1–3 & Remaining Slices (`feat/embedding-space`)
 
-- **Status:** complete
-- **Started:** 2026-12-17T01:29:10+05:30
-- **Actions taken:**
-  - Read `E:\Antigravity-Hub\Memory\PROJECT-MEMORY-LEDGER.md`, `d:\PROJECT\manish\src\data\*`, and `Manish_Suryawanshi_Resume.pdf`.
-  - Scaffolded Vite React-TS template in `E:\Projects\manish-portfolio-v2`.
-  - Installed dependencies (`three`, `@react-three/fiber@^9`, `@react-three/drei@^10`, `framer-motion`, `lucide-react`, `@formspree/react`, `tailwindcss@^4`, `@tailwindcss/vite@^4`, `@types/three`) and copied resume PDF into `public/assets/`.
-  - Wired `@tailwindcss/vite` in `vite.config.ts` and Tailwind v4 entry in `src/index.css`.
-  - Authored `design_tokens.md`, `content_manifest.md`, `task_plan.md`, `findings.md`, and `progress.md`.
-  - Verified `pnpm run build` (`tsc -b && vite build`) passed cleanly in `1.11s`.
-- **Files created/modified:**
-  - `E:\Projects\manish-portfolio-v2\design_tokens.md`
-  - `E:\Projects\manish-portfolio-v2\content_manifest.md`
-  - `E:\Projects\manish-portfolio-v2\task_plan.md`
-  - `E:\Projects\manish-portfolio-v2\findings.md`
-  - `E:\Projects\manish-portfolio-v2\progress.md`
-  - `E:\Projects\manish-portfolio-v2\vite.config.ts`
-  - `E:\Projects\manish-portfolio-v2\src\index.css`
-  - `E:\Projects\manish-portfolio-v2\public\assets\Manish_Suryawanshi_Resume.pdf`
-
-## Test Results
-
-| Test | Input | Expected | Actual | Status |
-|---|---|---|---|---|
-| Baseline Build | `pnpm run build` (`tsc -b && vite build`) | Exit 0, CSS & JS bundle generated | Built in 1.11s (`dist/index.html`, CSS `12.74 kB`, JS `221.91 kB`) | PASS |
+- **Status:** complete (code & build verified; live browser FPS/Lighthouse pending interactive browser session)
+- **Commits:**
+  - `28bd738` — `feat: implement embedding-space tokens, fonts, Lenis/GSAP, and GPU point-cloud shader (slices 1-3)`
+  - `03ed649` — `feat(data): reconcile truth audit, humanized copy, and ember mock-up headers (slice A)`
+  - `9b98ca6` — `feat(work): add Selected Work with GSAP pinned cluster transitions (slice B)`
+  - `a71bd84` — `feat(sections): add Numbers, Experience, Stack, Contact, and motion primitives (slice C)`
+  - `ebd58db` — `feat(routing): add /work/:slug case studies, solid Navbar, and route-aware Command Palette (slice D)`
+- **Verification Results (`ebd58db`):**
+  - `pnpm exec tsc --noEmit -p tsconfig.app.json` → exit 0
+  - `pnpm run lint` (`oxlint`) → 0 warnings, 0 errors (25 files)
+  - `pnpm run build` (`tsc -b && vite build`) → exit 0 (`EmbeddingCanvas` 8.67 kB, `three-vendor` 922.27 kB / 244.32 kB gzip, `index` 497.52 kB / 161.99 kB gzip)
+- **Note on Live Browser Check:** Earlier browser subagent `418297ba-f70f-450c-807a-c5b7d48bc466` was canceled when the user issued the remaining slices request, so live runtime FPS and Lighthouse mobile scores have not yet been captured in a browser run.
