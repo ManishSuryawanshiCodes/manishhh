@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
 
-export const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const
+const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const
 
 interface RevealProps {
   children: ReactNode

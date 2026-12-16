@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowUpRight,
   Check,
@@ -6,22 +7,15 @@ import {
   FileDown,
   FolderGit2,
   Hash,
-  Moon,
   Search,
-  Sun,
   X,
 } from 'lucide-react'
 import { personalInfo } from '../../data/personal'
 import { flagshipProjects } from '../../data/projects'
-import type { ThemeMode } from '../../hooks/useTheme'
-import type { FlagshipProject } from '../../types/portfolio'
 
 interface CommandPaletteProps {
   isOpen: boolean
-  theme: ThemeMode
-  onToggleTheme: () => void
   onClose: () => void
-  onSelectProject: (project: FlagshipProject) => void
 }
 
 interface CommandItem {
@@ -32,22 +26,23 @@ interface CommandItem {
   perform: () => void
 }
 
-export function CommandPalette({
-  isOpen,
-  theme,
-  onToggleTheme,
-  onClose,
-  onSelectProject,
-}: CommandPaletteProps) {
+export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
 
+  const navigate = useNavigate()
+  const location = useLocation()
+
   const items = useMemo<CommandItem[]>(() => {
     const jumpTo = (hash: string) => {
       onClose()
+      if (location.pathname !== '/') {
+        navigate(`/${hash}`)
+        return
+      }
       document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' })
     }
 
@@ -55,7 +50,7 @@ export function CommandPalette({
       try {
         await navigator.clipboard.writeText(value)
         setCopiedId(id)
-        setTimeout(() => setCopiedId(null), 1600)
+        window.setTimeout(() => setCopiedId(null), 1600)
       } catch {
         onClose()
       }
@@ -70,15 +65,22 @@ export function CommandPalette({
         perform: () => jumpTo('#work'),
       },
       {
+        id: 'nav-numbers',
+        label: 'By the Numbers',
+        group: 'Navigation',
+        meta: '#numbers',
+        perform: () => jumpTo('#numbers'),
+      },
+      {
         id: 'nav-experience',
-        label: 'Experience & Education',
+        label: 'Experience & Credentials',
         group: 'Navigation',
         meta: '#experience',
         perform: () => jumpTo('#experience'),
       },
       {
         id: 'nav-skills',
-        label: 'Skills & Capabilities',
+        label: 'Core Stack',
         group: 'Navigation',
         meta: '#skills',
         perform: () => jumpTo('#skills'),
@@ -94,22 +96,12 @@ export function CommandPalette({
         id: `project-${project.id}`,
         label: project.title,
         group: 'Case Studies' as const,
-        meta: project.metricBadge,
+        meta: `/work/${project.slug}`,
         perform: () => {
           onClose()
-          onSelectProject(project)
+          navigate(`/work/${project.slug}`)
         },
       })),
-      {
-        id: 'action-theme',
-        label: theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode',
-        group: 'Actions',
-        meta: 'Theme',
-        perform: () => {
-          onToggleTheme()
-          onClose()
-        },
-      },
       {
         id: 'action-resume',
         label: 'Download Resume PDF',
@@ -143,7 +135,7 @@ export function CommandPalette({
       },
       {
         id: 'action-github',
-        label: 'Open GitHub',
+        label: 'Open GitHub Profile',
         group: 'Actions',
         meta: 'External',
         perform: () => {
@@ -153,7 +145,7 @@ export function CommandPalette({
       },
       {
         id: 'action-linkedin',
-        label: 'Open LinkedIn',
+        label: 'Open LinkedIn Profile',
         group: 'Actions',
         meta: 'External',
         perform: () => {
@@ -162,7 +154,7 @@ export function CommandPalette({
         },
       },
     ]
-  }, [onClose, onSelectProject, onToggleTheme, theme])
+  }, [location.pathname, navigate, onClose])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -214,15 +206,15 @@ export function CommandPalette({
       aria-modal="true"
       aria-label="Quick command palette"
       onKeyDown={handleKeyDown}
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 px-4 pt-[12vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-[12vh]"
       onClick={onClose}
     >
       <div
-        className="studio-glass w-full max-w-xl overflow-hidden rounded-2xl"
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-[rgba(237,234,227,0.14)] bg-[#141416] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3">
-          <Search className="h-4 w-4 shrink-0 text-[var(--ink-secondary)]" aria-hidden="true" />
+        <div className="flex items-center gap-3 border-b border-[rgba(237,234,227,0.09)] px-4 py-3">
+          <Search className="h-4 w-4 shrink-0 text-[#8A8A85]" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
@@ -231,15 +223,15 @@ export function CommandPalette({
               setQuery(e.target.value)
               setActiveIndex(0)
             }}
-            placeholder="Jump to section, open project, or toggle theme..."
+            placeholder="Jump to section, open case study, or copy contact..."
             aria-label="Search commands"
-            className="w-full bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus:outline-none"
+            className="w-full bg-transparent text-sm text-[#EDEAE3] placeholder:text-[#8A8A85] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close command palette"
-            className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-[var(--ink-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--ink-primary)]"
+            className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-[#8A8A85] hover:bg-[#0B0B0C] hover:text-[#EDEAE3]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -251,7 +243,7 @@ export function CommandPalette({
           className="max-h-[360px] overflow-y-auto p-2"
         >
           {filtered.length === 0 ? (
-            <li className="px-3 py-6 text-center text-sm text-[var(--ink-secondary)]">
+            <li className="px-3 py-6 text-center text-sm text-[#8A8A85]">
               No matching commands for &ldquo;{query}&rdquo;.
             </li>
           ) : (
@@ -264,34 +256,28 @@ export function CommandPalette({
                     type="button"
                     onMouseEnter={() => setActiveIndex(index)}
                     onClick={item.perform}
-                    className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors ${
+                    className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
                       isSelected
-                        ? 'bg-[var(--bg-secondary)] text-[var(--ink-primary)]'
-                        : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-secondary)]/60'
+                        ? 'bg-[#0B0B0C] text-[#EDEAE3]'
+                        : 'text-[#8A8A85] hover:bg-[#0B0B0C]/60'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 truncate">
                       {item.group === 'Navigation' && (
-                        <Hash className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                        <Hash className="h-3.5 w-3.5 shrink-0 text-[#FF5B2E]" aria-hidden="true" />
                       )}
                       {item.group === 'Case Studies' && (
-                        <FolderGit2 className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                        <FolderGit2 className="h-3.5 w-3.5 shrink-0 text-[#FF5B2E]" aria-hidden="true" />
                       )}
                       {item.group === 'Actions' &&
                         (item.id.includes('copy') ? (
                           isCopied ? (
-                            <Check className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                            <Check className="h-3.5 w-3.5 shrink-0 text-[#FF5B2E]" aria-hidden="true" />
                           ) : (
                             <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           )
-                        ) : item.id === 'action-theme' ? (
-                          theme === 'light' ? (
-                            <Moon className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" aria-hidden="true" />
-                          ) : (
-                            <Sun className="h-3.5 w-3.5 shrink-0 text-[#F59E0B]" aria-hidden="true" />
-                          )
                         ) : item.id === 'action-resume' ? (
-                          <FileDown className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                          <FileDown className="h-3.5 w-3.5 shrink-0 text-[#FF5B2E]" aria-hidden="true" />
                         ) : (
                           <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         ))}
@@ -301,7 +287,7 @@ export function CommandPalette({
                     </span>
 
                     {item.meta && (
-                      <span className="font-mono-tabular shrink-0 text-[11px] text-[var(--ink-secondary)]">
+                      <span className="font-mono-tabular shrink-0 text-[11px] text-[#8A8A85]">
                         {item.meta}
                       </span>
                     )}
@@ -312,9 +298,9 @@ export function CommandPalette({
           )}
         </ul>
 
-        <div className="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 px-4 py-2 text-[11px] text-[var(--ink-secondary)]">
-          <span>Use ↑ ↓ to navigate · Enter to select</span>
-          <span className="font-mono-tabular">Esc to close</span>
+        <div className="flex items-center justify-between border-t border-[rgba(237,234,227,0.09)] bg-[#0B0B0C] px-4 py-2 text-[11px] text-[#8A8A85]">
+          <span>↑ ↓ navigate · Enter select</span>
+          <span className="font-mono-tabular">Esc close</span>
         </div>
       </div>
     </div>

@@ -1,25 +1,20 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { motion, MotionConfig, useScroll } from 'framer-motion'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion, MotionConfig, useScroll } from 'framer-motion'
 import { CommandPalette } from './components/layout/CommandPalette'
 import { Footer } from './components/layout/Footer'
 import { Navbar } from './components/layout/Navbar'
-import { CaseStudyDrawer } from './components/projects/CaseStudyDrawer'
-import { ContactSection } from './components/sections/ContactSection'
-import { ExperienceSection } from './components/sections/ExperienceSection'
-import { Hero } from './components/sections/Hero'
-import { NumbersSection } from './components/sections/NumbersSection'
-import { SelectedWorkSection } from './components/sections/SelectedWorkSection'
-import { StackSection } from './components/sections/StackSection'
 import { useLenisScroll } from './hooks/useLenisScroll'
-import type { FlagshipProject } from './types/portfolio'
+import { CaseStudyPage } from './pages/CaseStudyPage'
+import { HomePage } from './pages/HomePage'
 
 const EmbeddingCanvas = lazy(() => import('./components/canvas/EmbeddingCanvas'))
 
 export default function App() {
   useLenisScroll()
-  const [selectedProject, setSelectedProject] = useState<FlagshipProject | null>(null)
   const [commandOpen, setCommandOpen] = useState(false)
   const { scrollYProgress } = useScroll()
+  const location = useLocation()
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -46,35 +41,24 @@ export default function App() {
           className="fixed top-0 right-0 left-0 z-50 h-[2px] origin-left bg-[#FF5B2E]"
         />
 
-        <Navbar
-          theme="dark"
-          onToggleTheme={() => {}}
-          onOpenCommandPalette={() => setCommandOpen(true)}
-        />
+        <Navbar onOpenCommandPalette={() => setCommandOpen(true)} />
 
         <main id="main-content" className="relative z-10">
-          <Hero />
-          <SelectedWorkSection />
-          <NumbersSection />
-          <ExperienceSection />
-          <StackSection />
-          <ContactSection />
+          <AnimatePresence mode="wait">
+            <Routes location={location} key={location.pathname}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/work/:slug" element={<CaseStudyPage />} />
+              <Route path="*" element={<HomePage />} />
+            </Routes>
+          </AnimatePresence>
         </main>
 
         <Footer />
 
-        <CaseStudyDrawer
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-        />
-
         {commandOpen && (
           <CommandPalette
             isOpen={commandOpen}
-            theme="dark"
-            onToggleTheme={() => {}}
             onClose={() => setCommandOpen(false)}
-            onSelectProject={setSelectedProject}
           />
         )}
       </div>
